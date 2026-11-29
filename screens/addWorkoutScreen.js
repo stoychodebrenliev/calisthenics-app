@@ -12,12 +12,19 @@ export default function AddWorkoutScreen({ navigation, route }) {
     const isEditing = !!workoutToEdit;
 
     const [completed, setCompleted] = useState(workoutToEdit?.completed ?? false);
-    const [workoutDate, setWorkoutDate] = useState(new Date());
+    const [workoutDate, setWorkoutDate] = useState(
+        workoutToEdit
+            ? new Date(`${workoutToEdit.workout_date}T12:00:00`)
+            : new Date()
+    );
     const [showDatePicker, setShowDatePicker] = useState(false);
     const [skills, setSkills] = useState([]);
-    const [selectedSkillId, setSelectedSkillId] = useState(null);
-    const [duration, setDuration] = useState('');
+    const [selectedSkillId, setSelectedSkillId] = useState(
+        workoutToEdit?.skill_id ?? null);
+    const [duration, setDuration] = useState(
+        workoutToEdit ? String(workoutToEdit.duration_minutes) : '');
 
+        
     useEffect(() => {
         async function fetchSkills() {
             const { data, error } = await supabase
