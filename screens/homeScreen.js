@@ -2,6 +2,7 @@ import { View, Text, StyleSheet, Pressable, Alert } from 'react-native';
 import { supabase } from '../lib/supabase';
 import { useState, useEffect, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
+import { Ionicons } from '@expo/vector-icons';
 
 export default function HomeScreen({ navigation }) {
 
@@ -53,6 +54,38 @@ export default function HomeScreen({ navigation }) {
         return unsubscribe;
     }, [navigation]);
 
+    function handleDeleteWorkout(workoutId) {
+        Alert.alert(
+            'Delete Workout',
+            'Are you sure you want to delete this workout?',
+            [
+                {
+                    text: 'Cancel',
+                    style: 'cancel',
+                },
+                {
+                    text: 'Delete',
+                    style: 'destructive',
+                    onPress: async () => {
+                        const { error } = await supabase
+                            .from('training_logs')
+                            .delete()
+                            .eq('id', workoutId);
+
+                        if (error) {
+                            Alert.alert('Delete failed', error.message);
+                            return;
+                        }
+
+                        setWorkouts(current =>
+                            current.filter(workout => workout.id !== workoutId)
+                        );
+                    },
+                },
+            ]
+        );
+    }
+
     return (
         <View>
             <Text style={styles.welcomeText}>
@@ -84,9 +117,33 @@ export default function HomeScreen({ navigation }) {
                             {workout.workout_date} • {workout.duration_minutes} min
                         </Text>
 
-                        <Text style={styles.workoutStatus}>
-                            {workout.completed ? 'Completed' : 'Not completed'}
-                        </Text>
+                        <View style={styles.statusRow}>
+                            {workout.completed && (
+                                <Ionicons
+                                    name="checkmark-circle"
+                                    size={18}
+                                    color="#4CAF50"
+                                />
+                            )}
+
+                            <Text
+                                style={[
+                                    styles.workoutStatus,
+                                    { color: workout.completed ? '#4CAF50' : '#AAAAAA' }
+                                ]}
+                            >
+                                {workout.completed ? 'Completed' : 'Not completed'}
+                            </Text>
+                        </View>
+
+                        <Pressable
+                            style={styles.deleteButton}
+                            onPress={() => handleDeleteWorkout(workout.id)}
+                        >
+                            <Text style={styles.deleteButtonText}>
+                                Delete
+                            </Text>
+                        </Pressable>
 
                     </View>
                 ))
@@ -170,12 +227,31 @@ const styles = StyleSheet.create({
     },
 
     workoutStatus: {
-        color: '#E8C76A',
-        marginTop: 8,
+        fontSize: 14,
+        fontWeight: '500'
     },
 
     emptyText: {
         color: '#AAAAAA',
         fontSize: 14,
+    },
+
+    deleteButton: {
+        alignSelf: 'flex-end',
+        marginTop: 2,
+        padding: 2,
+    },
+
+    deleteButtonText: {
+        color: '#E65643',
+        fontSize: 14,
+        fontWeight: '600',
+    },
+
+    statusRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        marginTop: 8,
     },
 })
