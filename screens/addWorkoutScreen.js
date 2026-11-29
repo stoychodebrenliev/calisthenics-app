@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Switch, Pressable, TextInput, Platform, Keyboard, Alert } from 'react-native';
+import { View, Text, StyleSheet, Switch, Pressable, TextInput, Platform, Alert, Modal } from 'react-native';
 import { useState, useEffect } from 'react';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -115,17 +115,64 @@ export default function AddWorkoutScreen() {
                     </View>
                 </View>
 
-                {showDatePicker && (
+
+            </KeyboardAwareScrollView>
+            {Platform.OS === 'ios' ? (
+                <Modal
+                    visible={showDatePicker}
+                    transparent={true}
+                    animationType="fade"
+                    onRequestClose={() => setShowDatePicker(false)}
+                >
+                    <View style={styles.modalOverlay}>
+                        <View style={styles.modalContent}>
+
+                            <Text style={styles.modalTitle}>
+                                Choose Workout Date
+                            </Text>
+
+                            {showDatePicker && (
+                                <DateTimePicker
+                                    value={workoutDate}
+                                    mode="date"
+                                    display="inline"
+                                    themeVariant="dark"
+                                    onValueChange={(event, selectedDate) => {
+                                        if (selectedDate) {
+                                            setWorkoutDate(selectedDate);
+                                        }
+                                    }}
+                                />
+                            )}
+
+                            <Pressable
+                                style={styles.doneButton}
+                                onPress={() => setShowDatePicker(false)}
+                            >
+                                <Text style={styles.doneButtonText}>
+                                    Done
+                                </Text>
+                            </Pressable>
+
+                        </View>
+                    </View>
+                </Modal>
+            ) : (
+                showDatePicker && (
                     <DateTimePicker
                         value={workoutDate}
                         mode="date"
+                        display="default"
                         onValueChange={(event, selectedDate) => {
-                            setWorkoutDate(selectedDate);
                             setShowDatePicker(false);
+
+                            if (event.type === 'set' && selectedDate) {
+                                setWorkoutDate(selectedDate);
+                            }
                         }}
                     />
-                )}
-            </KeyboardAwareScrollView>
+                )
+            )}
         </SafeAreaView >
 
     );
@@ -264,5 +311,40 @@ const styles = StyleSheet.create({
     scrollContent: {
         flexGrow: 1,
         paddingBottom: 24,
+    },
+
+    modalOverlay: {
+        flex: 1,
+        backgroundColor: 'rgba(0, 0, 0, 0.7)',
+        justifyContent: 'center',
+        padding: 20,
+    },
+
+    modalContent: {
+        backgroundColor: '#1F1F1F',
+        borderRadius: 16,
+        padding: 16,
+    },
+
+    modalTitle: {
+        color: '#F5F5F5',
+        fontSize: 18,
+        fontWeight: '600',
+        textAlign: 'center',
+        marginBottom: 12,
+    },
+
+    doneButton: {
+        backgroundColor: '#E8C76A',
+        padding: 14,
+        borderRadius: 10,
+        alignItems: 'center',
+        marginTop: 16,
+    },
+
+    doneButtonText: {
+        color: '#121212',
+        fontSize: 16,
+        fontWeight: '600',
     },
 })
