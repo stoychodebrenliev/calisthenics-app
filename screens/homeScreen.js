@@ -21,7 +21,13 @@ export default function HomeScreen({ navigation }) {
 
         const { data: workoutData, error: workoutError } = await supabase
             .from('training_logs')
-            .select('*')
+            .select(`
+                id,
+                workout_date,
+                duration_minutes,
+                completed,
+                skills(name)
+            `)
             .eq('user_id', data.user.id)
             .order('workout_date', { ascending: false });
 
@@ -58,6 +64,34 @@ export default function HomeScreen({ navigation }) {
                 Ready to master your next skill?
             </Text>
 
+            <Text style={styles.sectionTitle}>
+                Recent Workouts
+            </Text>
+
+            {workouts.length === 0 ? (
+                <Text style={styles.emptyText}>
+                    No workouts yet.
+                </Text>
+            ) : (
+                workouts.slice(0, 5).map((workout) => (
+                    <View key={workout.id} style={styles.workoutCard}>
+
+                        <Text style={styles.workoutName}>
+                            {workout.skills?.name ?? 'Unknown Skill'}
+                        </Text>
+
+                        <Text style={styles.workoutDetails}>
+                            {workout.workout_date} • {workout.duration_minutes} min
+                        </Text>
+
+                        <Text style={styles.workoutStatus}>
+                            {workout.completed ? 'Completed' : 'Not completed'}
+                        </Text>
+
+                    </View>
+                ))
+            )}
+
             <Pressable
                 style={styles.addWorkoutButton}
                 onPress={() => navigation.navigate('AddWorkout')}
@@ -66,10 +100,6 @@ export default function HomeScreen({ navigation }) {
                     + Add Workout
                 </Text>
             </Pressable>
-
-            <Text style={styles.workoutCount}>
-                Saved workouts: {workouts.length}
-            </Text>
         </View>
     );
 }
@@ -109,5 +139,43 @@ const styles = StyleSheet.create({
         color: '#121212',
         fontWeight: 'bold',
         fontSize: 16
-    }
+    },
+
+    sectionTitle: {
+        fontSize: 20,
+        fontWeight: 'bold',
+        color: '#F5F5F5',
+        marginTop: 30,
+        marginBottom: 15,
+        paddingLeft: 16
+    },
+
+    workoutCard: {
+        backgroundColor: '#1F1F1F',
+        borderRadius: 12,
+        padding: 16,
+        marginBottom: 12,
+        marginHorizontal: 10
+    },
+
+    workoutName: {
+        color: '#F5F5F5',
+        fontSize: 17,
+        fontWeight: '600',
+    },
+
+    workoutDetails: {
+        color: '#AAAAAA',
+        marginTop: 8,
+    },
+
+    workoutStatus: {
+        color: '#E8C76A',
+        marginTop: 8,
+    },
+
+    emptyText: {
+        color: '#AAAAAA',
+        fontSize: 14,
+    },
 })
