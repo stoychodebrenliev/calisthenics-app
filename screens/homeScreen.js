@@ -24,6 +24,7 @@ export default function HomeScreen({ navigation }) {
             .from('training_logs')
             .select(`
                 id,
+                skill_id,
                 workout_date,
                 duration_minutes,
                 completed,
@@ -109,9 +110,29 @@ export default function HomeScreen({ navigation }) {
                 workouts.slice(0, 5).map((workout) => (
                     <View key={workout.id} style={styles.workoutCard}>
 
-                        <Text style={styles.workoutName}>
-                            {workout.skills?.name ?? 'Unknown Skill'}
-                        </Text>
+                        <View style={styles.workoutHeader}>
+
+                            <Text style={styles.workoutName}>
+                                {workout.skills?.name ?? 'Unknown Skill'}
+                            </Text>
+
+                            <View style={styles.actionButtons}>
+
+                                <Pressable
+                                    style={{ padding: 6 }} onPress={() => navigation.navigate('AddWorkout', { workout })}
+                                >
+                                    <Text style={styles.editButtonText}>Edit</Text>
+                                </Pressable>
+
+                                <Pressable
+                                    onPress={() => handleDeleteWorkout(workout.id)}
+                                >
+                                    <Text style={styles.deleteButtonText}>Delete</Text>
+                                </Pressable>
+
+                            </View>
+
+                        </View>
 
                         <Text style={styles.workoutDetails}>
                             {workout.workout_date} • {workout.duration_minutes} min
@@ -135,15 +156,6 @@ export default function HomeScreen({ navigation }) {
                                 {workout.completed ? 'Completed' : 'Not completed'}
                             </Text>
                         </View>
-
-                        <Pressable
-                            style={styles.deleteButton}
-                            onPress={() => handleDeleteWorkout(workout.id)}
-                        >
-                            <Text style={styles.deleteButtonText}>
-                                Delete
-                            </Text>
-                        </Pressable>
 
                     </View>
                 ))
@@ -175,12 +187,6 @@ const styles = StyleSheet.create({
         color: '#ccc',
         paddingLeft: 16,
 
-    },
-    workoutCount: {
-        color: '#E8C76A',
-        fontSize: 18,
-        marginTop: 24,
-        marginLeft: 16,
     },
 
     addWorkoutButton: {
@@ -236,12 +242,6 @@ const styles = StyleSheet.create({
         fontSize: 14,
     },
 
-    deleteButton: {
-        alignSelf: 'flex-end',
-        marginTop: 2,
-        padding: 2,
-    },
-
     deleteButtonText: {
         color: '#E65643',
         fontSize: 14,
@@ -253,5 +253,23 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         gap: 6,
         marginTop: 8,
+    },
+
+    editButtonText: {
+        color: '#E8C76A',
+        fontSize: 14,
+        fontWeight: '600',
+    },
+
+    workoutHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+    },
+
+    actionButtons: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 16,
     },
 })
