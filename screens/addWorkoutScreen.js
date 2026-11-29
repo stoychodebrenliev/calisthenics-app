@@ -6,9 +6,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '../lib/supabase';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
-export default function AddWorkoutScreen({ navigation }) {
+export default function AddWorkoutScreen({ navigation, route }) {
 
-    const [completed, setCompleted] = useState(false);
+    const workoutToEdit = route.params?.workout;
+    const isEditing = !!workoutToEdit;
+
+    const [completed, setCompleted] = useState(workoutToEdit?.completed ?? false);
     const [workoutDate, setWorkoutDate] = useState(new Date());
     const [showDatePicker, setShowDatePicker] = useState(false);
     const [skills, setSkills] = useState([]);
@@ -64,15 +67,32 @@ export default function AddWorkoutScreen({ navigation }) {
 
         const formattedDate = `${year}-${month}-${day}`;
 
-        const { error } = await supabase
-            .from('training_logs')
-            .insert({
-                user_id: user.id,
-                skill_id: selectedSkillId,
-                workout_date: formattedDate,
-                duration_minutes: durationMinutes,
-                completed: completed,
-            });
+        const workoutData = {
+            user_id: user.id,
+            skill_id: selectedSkillId,
+            workout_date: formattedDate,
+            duration_minutes: durationMinutes,
+            completed: completed,
+        };
+
+        let error;
+
+        if (isEditing) {
+            const result = await supabase
+                .from('training_logs')
+                .update(workoutData)
+                .eq('id', workoutToEdit.id)
+                .eq('user_id', user.id);
+
+            error = result.error;
+
+        } else {
+            const result = await supabase
+                .from('training_logs')
+                .insert(workoutData);
+
+            error = result.error;
+        }
 
         if (error) {
             Alert.alert('Save failed', error.message);
@@ -81,7 +101,9 @@ export default function AddWorkoutScreen({ navigation }) {
 
         Alert.alert(
             'Success',
-            'Workout saved successfully!',
+            isEditing
+                ? 'Workout updated successfully!'
+                : 'Workout saved successfully!',
             [
                 {
                     text: 'OK',
@@ -176,7 +198,7 @@ export default function AddWorkoutScreen({ navigation }) {
 
                 <Pressable style={styles.saveButton} onPress={handleSaveWorkout}>
                     <Text style={styles.saveButtonText}>
-                        Save Workout
+                        {isEditing ? 'Update Workout' : 'Save Workout'}
                     </Text>
                 </Pressable>
 
