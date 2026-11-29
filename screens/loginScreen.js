@@ -149,10 +149,12 @@ const styles = StyleSheet.create({
         gap: 5,
         marginBottom: 20,
         color: '#E8C76A',
+        fontWeight: 'bold'
     },
     backText: {
         color: '#E8C76A',
         fontSize: 16,
+        fontWeight: 'bold'
     },
 
     inputGroup: {
