@@ -1,14 +1,34 @@
 import { View, Text, StyleSheet, Switch, Pressable } from 'react-native';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons'
+import { Ionicons } from '@expo/vector-icons';
+import { supabase } from '../lib/supabase';
 
 export default function AddWorkoutScreen() {
 
     const [completed, setCompleted] = useState(false);
     const [workoutDate, setWorkoutDate] = useState(new Date());
     const [showDatePicker, setShowDatePicker] = useState(false);
+    const [skills, setSkills] = useState([]);
+    const [selectedSkillId, setSelectedSkillId] = useState(null);
+
+    useEffect(() => {
+        async function fetchSkills() {
+            const { data, error } = await supabase
+                .from('skills')
+                .select('id, name');
+
+            if (error) {
+                Alert.alert('Skills error:', error.message);
+                return;
+            }
+
+            setSkills(data ?? []);
+        }
+
+        fetchSkills();
+    }, []);
 
     return (
         <SafeAreaView style={styles.container}>
@@ -19,6 +39,26 @@ export default function AddWorkoutScreen() {
                 Log your training session and track your progress.
             </Text>
             <View style={styles.workoutCard}>
+                <Text style={styles.skillLabel}>
+                    Select Skill
+                </Text>
+
+                <View style={styles.skillsContainer}>
+                    {skills.map((skill) => (
+                        <Pressable
+                            key={skill.id}
+                            style={[
+                                styles.skillButton,
+                                selectedSkillId === skill.id && styles.selectedSkill
+                            ]}
+                            onPress={() => setSelectedSkillId(skill.id)}
+                        >
+                            <Text style={styles.skillButtonText}>
+                                {skill.name}
+                            </Text>
+                        </Pressable>
+                    ))}
+                </View>
                 <View style={styles.switchRow}>
                     <Text style={styles.switchLabel}>
                         Workout Completed
@@ -77,6 +117,7 @@ const styles = StyleSheet.create({
         color: '#F5F5F5',
         marginBottom: 8,
     },
+
     subtitle: {
         fontSize: 14,
         color: '#A0A0A0',
@@ -88,6 +129,10 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
+        marginTop: 16,
+        borderTopWidth: 1,
+        borderTopColor:'#383838',
+        paddingTop: 14
 
     },
 
@@ -95,17 +140,20 @@ const styles = StyleSheet.create({
         color: '#F5F5F5',
         fontSize: 16,
     },
+
     dateText: {
         color: '#E8C76A',
         fontSize: 16,
         marginTop: 24,
     },
+
     workoutCard: {
         backgroundColor: '#1F1F1F',
         borderRadius: 16,
         padding: 20,
         marginTop: 16,
     },
+
     dateRow: {
         flexDirection: 'row',
         justifyContent: 'space-between',
@@ -120,11 +168,44 @@ const styles = StyleSheet.create({
         color: '#A0A0A0',
         fontSize: 13,
         marginBottom: 6,
+        
     },
 
     dateValue: {
         color: '#F5F5F5',
         fontSize: 16,
+        fontWeight: '500',
+    },
+
+    skillLabel: {
+        color: '#F5F5F5',
+        fontSize: 16,
+        fontWeight: '600',
+        marginBottom: 12,
+    },
+
+    skillsContainer: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        justifyContent: 'space-between',
+        gap: 10,
+    },
+
+    skillButton: {
+        width: '48%',
+        padding: 14,
+        backgroundColor: '#303030',
+        borderRadius: 10,
+        alignItems: 'center',
+    },
+
+    selectedSkill: {
+        backgroundColor: '#8C783F',
+    },
+
+    skillButtonText: {
+        color: '#F5F5F5',
+        fontSize: 14,
         fontWeight: '500',
     },
 })
