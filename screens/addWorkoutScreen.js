@@ -24,7 +24,7 @@ export default function AddWorkoutScreen({ navigation, route }) {
     const [duration, setDuration] = useState(
         workoutToEdit ? String(workoutToEdit.duration_minutes) : '');
 
-        
+
     useEffect(() => {
         async function fetchSkills() {
             const { data, error } = await supabase
@@ -123,6 +123,17 @@ export default function AddWorkoutScreen({ navigation, route }) {
     return (
 
         <SafeAreaView style={styles.container}>
+            <Pressable
+                style={styles.arrowBack}
+                onPress={() => navigation.goBack()}
+            >
+                <Ionicons
+                    name="arrow-back-outline"
+                    size={20}
+                    color="#E8C76A"
+                />
+                <Text style={styles.backText}>Back</Text>
+            </Pressable>
             <KeyboardAwareScrollView
                 style={{ flex: 1 }}
                 contentContainerStyle={styles.scrollContent}
@@ -455,6 +466,21 @@ const styles = StyleSheet.create({
         color: '#121212',
         fontSize: 16,
         fontWeight: 'bold',
+    },
+
+    arrowBack: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 5,
+        marginBottom: 20,
+        color: '#E8C76A',
+        fontWeight: 'bold'
+    },
+
+    backText: {
+        color: '#E8C76A',
+        fontSize: 16,
+        fontWeight: 'bold'
     },
 
 })
