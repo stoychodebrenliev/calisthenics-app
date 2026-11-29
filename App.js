@@ -16,6 +16,7 @@ import LoginScreen from './screens/loginScreen';
 import SkillDetailsScreen from './screens/skillDetailsScreen';
 import ProgressionDetailsScreen from './screens/progressionDetailsScreen';
 import AddWorkoutScreen from './screens/addWorkoutScreen';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -152,7 +153,7 @@ export default function App() {
   }
 
   return (
-    <>
+    <KeyboardProvider>
       <StatusBar style="light" />
       <NavigationContainer theme={appTheme}>
         <Stack.Navigator screenOptions={{ headerShown: false }}>
@@ -195,7 +196,7 @@ export default function App() {
           )}
         </Stack.Navigator>
       </NavigationContainer>
-    </>
+    </KeyboardProvider>
   );
 }
 

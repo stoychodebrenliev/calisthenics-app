@@ -1,9 +1,10 @@
-import { View, Text, StyleSheet, Switch, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Switch, Pressable, TextInput, Platform, Keyboard, Alert } from 'react-native';
 import { useState, useEffect } from 'react';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '../lib/supabase';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 export default function AddWorkoutScreen() {
 
@@ -12,6 +13,7 @@ export default function AddWorkoutScreen() {
     const [showDatePicker, setShowDatePicker] = useState(false);
     const [skills, setSkills] = useState([]);
     const [selectedSkillId, setSelectedSkillId] = useState(null);
+    const [duration, setDuration] = useState('');
 
     useEffect(() => {
         async function fetchSkills() {
@@ -31,76 +33,101 @@ export default function AddWorkoutScreen() {
     }, []);
 
     return (
-        <SafeAreaView style={styles.container}>
-            <Text style={styles.title}>
-                Add Workout
-            </Text>
-            <Text style={styles.subtitle}>
-                Log your training session and track your progress.
-            </Text>
-            <View style={styles.workoutCard}>
-                <Text style={styles.skillLabel}>
-                    Select Skill
-                </Text>
 
-                <View style={styles.skillsContainer}>
-                    {skills.map((skill) => (
-                        <Pressable
-                            key={skill.id}
-                            style={[
-                                styles.skillButton,
-                                selectedSkillId === skill.id && styles.selectedSkill
-                            ]}
-                            onPress={() => setSelectedSkillId(skill.id)}
-                        >
-                            <Text style={styles.skillButtonText}>
-                                {skill.name}
-                            </Text>
-                        </Pressable>
-                    ))}
-                </View>
-                <View style={styles.switchRow}>
-                    <Text style={styles.switchLabel}>
-                        Workout Completed
+        <SafeAreaView style={styles.container}>
+            <KeyboardAwareScrollView
+                style={{ flex: 1 }}
+                contentContainerStyle={styles.scrollContent}
+                bottomOffset={40}
+                keyboardDismissMode="on-drag"
+                keyboardShouldPersistTaps="handled"
+            >
+                <Text style={styles.title}>
+                    Add Workout
+                </Text>
+                <Text style={styles.subtitle}>
+                    Log your training session and track your progress.
+                </Text>
+                <View style={styles.workoutCard}>
+                    <Text style={styles.skillLabel}>
+                        Select Skill
                     </Text>
 
-                    <Switch
-                        value={completed}
-                        onValueChange={setCompleted}
-                        trackColor={{ false: '#555555', true: '#E8C76A' }}
-                        thumbColor="#F5F5F5"
-                    />
-                </View>
-                <Pressable style={styles.dateRow} onPress={() => setShowDatePicker(true)}>
-                    <View>
-                        <Text style={styles.dateLabel}>
-                            Workout Date
-                        </Text>
-
-                        <Text style={styles.dateValue}>
-                            {workoutDate.toLocaleDateString('en-GB')}
-                        </Text>
+                    <View style={styles.skillsContainer}>
+                        {skills.map((skill) => (
+                            <Pressable
+                                key={skill.id}
+                                style={[
+                                    styles.skillButton,
+                                    selectedSkillId === skill.id && styles.selectedSkill
+                                ]}
+                                onPress={() => setSelectedSkillId(skill.id)}
+                            >
+                                <Text style={styles.skillButtonText}>
+                                    {skill.name}
+                                </Text>
+                            </Pressable>
+                        ))}
                     </View>
+                    <View style={styles.switchRow}>
+                        <Text style={styles.switchLabel}>
+                            Workout Completed
+                        </Text>
 
-                    <Ionicons
-                        name="calendar-outline"
-                        size={24}
-                        color="#E8C76A"
+                        <Switch
+                            value={completed}
+                            onValueChange={setCompleted}
+                            trackColor={{ false: '#555555', true: '#E8C76A' }}
+                            thumbColor="#F5F5F5"
+                        />
+                    </View>
+                    <Pressable style={styles.dateRow} onPress={() => setShowDatePicker(true)}>
+                        <View>
+                            <Text style={styles.dateLabel}>
+                                Workout Date
+                            </Text>
+
+                            <Text style={styles.dateValue}>
+                                {workoutDate.toLocaleDateString('en-GB')}
+                            </Text>
+                        </View>
+
+                        <Ionicons
+                            name="calendar-outline"
+                            size={24}
+                            color="#E8C76A"
+                        />
+                    </Pressable>
+
+                    <View style={styles.durationSection}>
+                        <Text style={styles.durationLabel}>
+                            Duration (minutes)
+                        </Text>
+
+                        <TextInput
+                            style={styles.durationInput}
+                            value={duration}
+                            onChangeText={setDuration}
+                            keyboardType="number-pad"
+                            placeholder="e.g. 30"
+                            placeholderTextColor="#777777"
+                        />
+                    </View>
+                </View>
+
+                {showDatePicker && (
+                    <DateTimePicker
+                        value={workoutDate}
+                        mode="date"
+                        onValueChange={(event, selectedDate) => {
+                            setWorkoutDate(selectedDate);
+                            setShowDatePicker(false);
+                        }}
                     />
-                </Pressable>
-            </View>
+                )}
+            </KeyboardAwareScrollView>
+        </SafeAreaView >
 
-            {showDatePicker && (
-                <DateTimePicker
-                    value={workoutDate}
-                    mode="date"
-                    onValueChange={(event, selectedDate) => {
-                        setWorkoutDate(selectedDate);
-                        setShowDatePicker(false);
-                    }}
-                />
-            )}
-        </SafeAreaView>
     );
 }
 
@@ -131,7 +158,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         marginTop: 16,
         borderTopWidth: 1,
-        borderTopColor:'#383838',
+        borderTopColor: '#383838',
         paddingTop: 14
 
     },
@@ -168,7 +195,7 @@ const styles = StyleSheet.create({
         color: '#A0A0A0',
         fontSize: 13,
         marginBottom: 6,
-        
+
     },
 
     dateValue: {
@@ -207,5 +234,35 @@ const styles = StyleSheet.create({
         color: '#F5F5F5',
         fontSize: 14,
         fontWeight: '500',
+    },
+
+    durationLabel: {
+        color: '#F5F5F5',
+        fontSize: 16,
+        fontWeight: '500',
+        marginBottom: 12,
+    },
+
+
+    durationSection: {
+        borderTopWidth: 1,
+        borderTopColor: '#383838',
+        marginTop: 20,
+        paddingTop: 20,
+    },
+
+    durationInput: {
+        backgroundColor: '#303030',
+        borderRadius: 10,
+        padding: 14,
+        fontSize: 16,
+        color: '#F5F5F5',
+        borderWidth: 1,
+        borderColor: '#424242',
+    },
+
+    scrollContent: {
+        flexGrow: 1,
+        paddingBottom: 24,
     },
 })
