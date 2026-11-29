@@ -212,6 +212,7 @@ const styles = StyleSheet.create({
         fontSize: 14,
         fontWeight: '500',
     },
+
     input: {
         backgroundColor: '#1F1F1F',
         borderWidth: 1,
@@ -222,6 +223,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 15,
         fontSize: 16,
     },
+
     button: {
         alignItems: 'center',
         backgroundColor: '#E8C76A',
@@ -230,6 +232,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 20,
         marginTop: 20,
     },
+    
     buttonText: {
         color: '#121212',
         fontSize: 16,
