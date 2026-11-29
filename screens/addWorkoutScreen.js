@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '../lib/supabase';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
-export default function AddWorkoutScreen() {
+export default function AddWorkoutScreen({ navigation }) {
 
     const [completed, setCompleted] = useState(false);
     const [workoutDate, setWorkoutDate] = useState(new Date());
@@ -31,6 +31,65 @@ export default function AddWorkoutScreen() {
 
         fetchSkills();
     }, []);
+
+    async function handleSaveWorkout() {
+
+        if (selectedSkillId === null) {
+            Alert.alert('Error', 'Please select a skill.');
+            return;
+        }
+
+        if (!duration.trim()) {
+            Alert.alert('Error', 'Please enter workout duration.');
+            return;
+        }
+
+        const durationMinutes = Number(duration);
+
+        if (!Number.isSafeInteger(durationMinutes) || durationMinutes <= 0) {
+            Alert.alert('Error', 'Duration must be a positive whole number.');
+            return;
+        }
+
+        const { data: { user }, error: authError } = await supabase.auth.getUser();
+
+        if (authError || !user) {
+            Alert.alert('Error', 'Please log in to save a workout.');
+            return;
+        }
+
+        const year = workoutDate.getFullYear();
+        const month = String(workoutDate.getMonth() + 1).padStart(2, '0');
+        const day = String(workoutDate.getDate()).padStart(2, '0');
+
+        const formattedDate = `${year}-${month}-${day}`;
+
+        const { error } = await supabase
+            .from('training_logs')
+            .insert({
+                user_id: user.id,
+                skill_id: selectedSkillId,
+                workout_date: formattedDate,
+                duration_minutes: durationMinutes,
+                completed: completed,
+            });
+
+        if (error) {
+            Alert.alert('Save failed', error.message);
+            return;
+        }
+
+        Alert.alert(
+            'Success',
+            'Workout saved successfully!',
+            [
+                {
+                    text: 'OK',
+                    onPress: () => navigation.goBack(),
+                },
+            ]
+        );
+    }
 
     return (
 
@@ -115,7 +174,7 @@ export default function AddWorkoutScreen() {
                     </View>
                 </View>
 
-                <Pressable style={styles.saveButton}>
+                <Pressable style={styles.saveButton} onPress={handleSaveWorkout}>
                     <Text style={styles.saveButtonText}>
                         Save Workout
                     </Text>
@@ -368,4 +427,5 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: 'bold',
     },
+
 })
