@@ -1,9 +1,9 @@
 import { View, Text, Pressable, StyleSheet, TextInput, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import DissmissKeyboard from '../components/DismissKeyboard';
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 
 export default function RegisterScreen({ navigation }) {
@@ -16,24 +16,24 @@ export default function RegisterScreen({ navigation }) {
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
     async function handleRegister() {
-        if(!username.trim() || !email.trim() || !password || !confirmPassword) {
+        if (!username.trim() || !email.trim() || !password || !confirmPassword) {
             Alert.alert('Error', 'Please fill in all fields.');
             return;
         }
 
-        if(password.length < 8) {
+        if (password.length < 8) {
             Alert.alert('Error', 'Password must be at least 8 characters long.')
             return;
         }
 
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-        if(!emailRegex.test(email.trim())) {
+        if (!emailRegex.test(email.trim())) {
             Alert.alert('Error', 'Please enter a valid email adress.')
             return;
         }
 
-        if(password !== confirmPassword) {
+        if (password !== confirmPassword) {
             Alert.alert('Error', 'Passwords do not match!')
             return;
         }
@@ -46,117 +46,124 @@ export default function RegisterScreen({ navigation }) {
                     username: username.trim()
                 }
             }
-            
+
         });
 
-        if(error) {
+        if (error) {
             Alert.alert('Registration failed', error.message);
-            return;    
+            return;
         }
 
     }
 
     return (
-        <DissmissKeyboard>
-            <SafeAreaView style={styles.container}>
-                <View style={styles.header}>
-                    <Pressable
-                        style={styles.arrowBack}
-                        onPress={() => navigation.goBack()}
-                    >
-                        <Ionicons
-                            name="arrow-back-outline"
-                            size={20}
-                            color="#E8C76A"
-                        />
-                        <Text style={styles.backText}>Back</Text>
-                    </Pressable>
+        <SafeAreaView style={styles.container}>
+        
+                <Pressable
+                    style={styles.arrowBack}
+                    onPress={() => navigation.goBack()}
+                >
+                    <Ionicons
+                        name="arrow-back-outline"
+                        size={20}
+                        color="#E8C76A"
+                    />
+                    <Text style={styles.backText}>Back</Text>
+                </Pressable>
+
+                <KeyboardAwareScrollView
+                    style={{ flex: 1 }}
+                    contentContainerStyle={styles.scrollContent}
+                    bottomOffset={80}
+                    keyboardDismissMode="on-drag"
+                    keyboardShouldPersistTaps="handled"
+                >
+                    <View style={styles.header}>
 
                     <Text style={styles.title}>Create Account</Text>
                     <Text style={styles.subtitle}>Start your journey today!</Text>
-                </View>
-                <View style={styles.inputGroup}>
+            </View>
+            <View style={styles.inputGroup}>
 
-                    <Text style={styles.label}>Name</Text>
+                <Text style={styles.label}>Name</Text>
+                <TextInput
+                    style={styles.input}
+                    placeholder="Username"
+                    placeholderTextColor="#AAAA"
+                    value={username}
+                    onChangeText={setUsername}
+                />
+
+                <Text style={styles.label}>Email</Text>
+                <TextInput
+                    style={styles.input}
+                    placeholder="Email"
+                    placeholderTextColor="#AAAA"
+                    value={email}
+                    onChangeText={setEmail}
+                />
+                <Text style={styles.label}>Password</Text>
+                <View style={styles.passwordContainer}>
+
                     <TextInput
-                        style={styles.input}
-                        placeholder="Username"
+                        style={styles.passwordInput}
+                        placeholder="Password"
                         placeholderTextColor="#AAAA"
-                        value={username}
-                        onChangeText={setUsername}
+                        secureTextEntry={!showPassword}
+                        value={password}
+                        onChangeText={setPassword}
                     />
 
-                    <Text style={styles.label}>Email</Text>
-                    <TextInput
-                        style={styles.input}
-                        placeholder="Email"
-                        placeholderTextColor="#AAAA"
-                        value={email}
-                        onChangeText={setEmail}
-                    />
-                    <Text style={styles.label}>Password</Text>
-                    <View style={styles.passwordContainer}>
-
-                        <TextInput
-                            style={styles.passwordInput}
-                            placeholder="Password"
-                            placeholderTextColor="#AAAA"
-                            secureTextEntry={!showPassword}
-                            value={password}
-                            onChangeText={setPassword}
+                    <Pressable onPress={() => setShowPassword(!showPassword)}>
+                        <Ionicons
+                            name={showPassword ? 'eye-outline' : 'eye-off-outline'}
+                            size={22}
+                            color="#FFF"
                         />
-
-                        <Pressable onPress={() => setShowPassword(!showPassword)}>
-                            <Ionicons
-                                name={showPassword ? 'eye-outline' : 'eye-off-outline'}
-                                size={22}
-                                color="#FFF"
-                            />
-                        </Pressable>
-                    </View>
-
-                    <Text style={styles.label}>Confirm Password</Text>
-                    <View style={styles.passwordContainer}>
-
-
-                        <TextInput
-                            style={styles.passwordInput}
-                            placeholder="Confirm Password"
-                            placeholderTextColor="#AAAA"
-                            secureTextEntry={!showConfirmPassword}
-                            value={confirmPassword}
-                            onChangeText={setConfirmPassword}
-                        />
-
-                        <Pressable onPress={() => setShowConfirmPassword(!showConfirmPassword)}>
-                            <Ionicons
-                                name={showConfirmPassword ? 'eye-outline' : 'eye-off-outline'}
-                                size={22}
-                                color="#FFF"
-                            />
-                        </Pressable>
-                    </View>
-
+                    </Pressable>
                 </View>
 
-                <Pressable 
-                    style={styles.button}
-                    onPress={handleRegister}
+                <Text style={styles.label}>Confirm Password</Text>
+                <View style={styles.passwordContainer}>
+
+
+                    <TextInput
+                        style={styles.passwordInput}
+                        placeholder="Confirm Password"
+                        placeholderTextColor="#AAAA"
+                        secureTextEntry={!showConfirmPassword}
+                        value={confirmPassword}
+                        onChangeText={setConfirmPassword}
+                    />
+
+                    <Pressable onPress={() => setShowConfirmPassword(!showConfirmPassword)}>
+                        <Ionicons
+                            name={showConfirmPassword ? 'eye-outline' : 'eye-off-outline'}
+                            size={22}
+                            color="#FFF"
+                        />
+                    </Pressable>
+                </View>
+
+            </View>
+
+            <Pressable
+                style={styles.button}
+                onPress={handleRegister}
+            >
+                <Text style={styles.buttonText}>Create Account</Text>
+            </Pressable>
+
+            <Text style={styles.footerText}>If you already have an account?{'  '}
+                <Text
+                    style={styles.link}
+                    onPress={() => navigation.navigate('Login')}
                 >
-                    <Text style={styles.buttonText}>Create Account</Text>
-                </Pressable>
-
-                <Text style={styles.footerText}>If you already have an account?{'  '}
-                    <Text
-                        style={styles.link}
-                        onPress={() => navigation.navigate('Login')}
-                    >
-                        Sign in
-                    </Text>
+                    Sign in
                 </Text>
-
-            </SafeAreaView>
-        </DissmissKeyboard>
+            </Text>
+        </KeyboardAwareScrollView>  
+    </SafeAreaView >
     );
 }
 
@@ -255,5 +262,9 @@ const styles = StyleSheet.create({
         fontSize: 16,
     },
 
+    scrollContent: {
+        flexGrow: 1,
+        paddingBottom: 60,
+    },
 
 })

@@ -1,9 +1,9 @@
 import { View, Text, Pressable, StyleSheet, TextInput, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import DissmissKeyboard from '../components/DismissKeyboard';
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 export default function LoginScreen({ navigation }) {
 
@@ -13,41 +13,48 @@ export default function LoginScreen({ navigation }) {
 
     async function handleLogin() {
 
-    if (!email.trim() || !password) {
-        Alert.alert('Error', 'Please fill in all fields.');
-        return;
-    }
-
-    const { error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password: password
-    });
-
-    if (error) {
-        if (error.code === 'invalid_credentials') {
-            Alert.alert('Login failed', 'Incorrect email or password.');
-        } else {
-            Alert.alert('Login failed', error.message);
+        if (!email.trim() || !password) {
+            Alert.alert('Error', 'Please fill in all fields.');
+            return;
         }
-        return;
+
+        const { error } = await supabase.auth.signInWithPassword({
+            email: email.trim(),
+            password: password
+        });
+
+        if (error) {
+            if (error.code === 'invalid_credentials') {
+                Alert.alert('Login failed', 'Incorrect email or password.');
+            } else {
+                Alert.alert('Login failed', error.message);
+            }
+            return;
+        }
+
     }
 
-}
-    
     return (
-        <DissmissKeyboard>
-            <SafeAreaView style={styles.container}>
-                <Pressable
-                    style={styles.arrowBack}
-                    onPress={() => navigation.goBack()}
-                >
-                    <Ionicons
-                        name="arrow-back-outline"
-                        size={20}
-                        color="#E8C76A"
-                    />
-                    <Text style={styles.backText}>Back</Text>
-                </Pressable>
+
+        <SafeAreaView style={styles.container}>
+            <Pressable
+                style={styles.arrowBack}
+                onPress={() => navigation.goBack()}
+            >
+                <Ionicons
+                    name="arrow-back-outline"
+                    size={20}
+                    color="#E8C76A"
+                />
+                <Text style={styles.backText}>Back</Text>
+            </Pressable>
+            <KeyboardAwareScrollView
+                style={{ flex: 1 }}
+                contentContainerStyle={styles.scrollContent}
+                bottomOffset={90}
+                keyboardDismissMode="on-drag"
+                keyboardShouldPersistTaps="handled"
+            >
                 <View style={styles.content}>
                     <View style={styles.header}>
 
@@ -87,7 +94,7 @@ export default function LoginScreen({ navigation }) {
 
                     </View>
 
-                    <Pressable 
+                    <Pressable
                         style={styles.button}
                         onPress={handleLogin}
                     >
@@ -103,8 +110,8 @@ export default function LoginScreen({ navigation }) {
                         </Text>
                     </Text>
                 </View>
-            </SafeAreaView>
-        </DissmissKeyboard>
+            </KeyboardAwareScrollView>
+        </SafeAreaView>
     );
 }
 
@@ -115,9 +122,14 @@ const styles = StyleSheet.create({
         padding: 20,
         paddingTop: 40,
     },
+
     content: {
-        flex: 1,
-        paddingTop: 100,
+        paddingTop: 40,
+    },
+
+    scrollContent: {
+        flexGrow: 1,
+        paddingBottom: 60,
     },
 
     header: {
