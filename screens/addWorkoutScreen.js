@@ -115,64 +115,71 @@ export default function AddWorkoutScreen() {
                     </View>
                 </View>
 
+                <Pressable style={styles.saveButton}>
+                    <Text style={styles.saveButtonText}>
+                        Save Workout
+                    </Text>
+                </Pressable>
 
-            </KeyboardAwareScrollView>
-            {Platform.OS === 'ios' ? (
-                <Modal
-                    visible={showDatePicker}
-                    transparent={true}
-                    animationType="fade"
-                    onRequestClose={() => setShowDatePicker(false)}
-                >
-                    <View style={styles.modalOverlay}>
-                        <View style={styles.modalContent}>
+            </KeyboardAwareScrollView >
+            {
+                Platform.OS === 'ios' ? (
+                    <Modal
+                        visible={showDatePicker}
+                        transparent={true}
+                        animationType="fade"
+                        onRequestClose={() => setShowDatePicker(false)}
+                    >
+                        <View style={styles.modalOverlay}>
+                            <View style={styles.modalContent}>
 
-                            <Text style={styles.modalTitle}>
-                                Choose Workout Date
-                            </Text>
-
-                            {showDatePicker && (
-                                <DateTimePicker
-                                    value={workoutDate}
-                                    mode="date"
-                                    display="inline"
-                                    themeVariant="dark"
-                                    onValueChange={(event, selectedDate) => {
-                                        if (selectedDate) {
-                                            setWorkoutDate(selectedDate);
-                                        }
-                                    }}
-                                />
-                            )}
-
-                            <Pressable
-                                style={styles.doneButton}
-                                onPress={() => setShowDatePicker(false)}
-                            >
-                                <Text style={styles.doneButtonText}>
-                                    Done
+                                <Text style={styles.modalTitle}>
+                                    Choose Workout Date
                                 </Text>
-                            </Pressable>
 
+                                {showDatePicker && (
+                                    <DateTimePicker
+                                        value={workoutDate}
+                                        mode="date"
+                                        display="inline"
+                                        themeVariant="dark"
+                                        onValueChange={(event, selectedDate) => {
+                                            if (selectedDate) {
+                                                setWorkoutDate(selectedDate);
+                                            }
+                                        }}
+                                    />
+                                )}
+
+                                <Pressable
+                                    style={styles.doneButton}
+                                    onPress={() => setShowDatePicker(false)}
+                                >
+                                    <Text style={styles.doneButtonText}>
+                                        Done
+                                    </Text>
+                                </Pressable>
+
+                            </View>
                         </View>
-                    </View>
-                </Modal>
-            ) : (
-                showDatePicker && (
-                    <DateTimePicker
-                        value={workoutDate}
-                        mode="date"
-                        display="default"
-                        onValueChange={(event, selectedDate) => {
-                            setShowDatePicker(false);
+                    </Modal>
+                ) : (
+                    showDatePicker && (
+                        <DateTimePicker
+                            value={workoutDate}
+                            mode="date"
+                            display="default"
+                            onValueChange={(event, selectedDate) => {
+                                setShowDatePicker(false);
 
-                            if (event.type === 'set' && selectedDate) {
-                                setWorkoutDate(selectedDate);
-                            }
-                        }}
-                    />
+                                if (event.type === 'set' && selectedDate) {
+                                    setWorkoutDate(selectedDate);
+                                }
+                            }}
+                        />
+                    )
                 )
-            )}
+            }
         </SafeAreaView >
 
     );
@@ -346,5 +353,19 @@ const styles = StyleSheet.create({
         color: '#121212',
         fontSize: 16,
         fontWeight: '600',
+    },
+
+    saveButton: {
+        backgroundColor: '#E8C76A',
+        borderRadius: 10,
+        padding: 16,
+        alignItems: 'center',
+        marginTop: 24,
+    },
+
+    saveButtonText: {
+        color: '#121212',
+        fontSize: 16,
+        fontWeight: 'bold',
     },
 })
