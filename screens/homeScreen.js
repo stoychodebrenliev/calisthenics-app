@@ -1,6 +1,7 @@
 import { View, Text, StyleSheet, Pressable, Alert } from 'react-native';
 import { supabase } from '../lib/supabase';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 
 export default function HomeScreen({ navigation }) {
 
@@ -8,7 +9,7 @@ export default function HomeScreen({ navigation }) {
     const [showWelcome, setShowWelcome] = useState(true);
     const [workouts, setWorkouts] = useState([]);
 
-    async function getUser() {
+    const getUser = useCallback(async () => {
         const { data, error } = await supabase.auth.getUser();
 
         if (error) {
@@ -30,11 +31,13 @@ export default function HomeScreen({ navigation }) {
         }
 
         setWorkouts(workoutData ?? []);
-    }
-
-    useEffect(() => {
-        getUser();
     }, []);
+
+    useFocusEffect(
+        useCallback(() => {
+            getUser();
+        }, [getUser])
+    );
 
     useEffect(() => {
         const unsubscribe = navigation.addListener('blur', () => {
