@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Calisthenics Skill Coach",
-    "slug": "Calisthenics Skill Coach",
+    "slug": "calisthenics-skill-coach",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
@@ -14,7 +14,8 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      },
+      "package": "com.stoichoni.calisthenicsskillcoach"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -22,6 +23,11 @@
     "plugins": [
       "expo-status-bar",
       "@react-native-community/datetimepicker"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "aab856b6-4196-462c-996f-59bfc3010c74"
+      }
+    }
   }
 }
