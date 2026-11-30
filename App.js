@@ -33,7 +33,7 @@ const appTheme = {
   },
 };
 
-function MainTabs() {
+function MainTabs({ navigation }) {
 
   const [profileMenuVisible, setProfileMenuVisible] = useState(false);
 
@@ -111,9 +111,16 @@ function MainTabs() {
             borderColorL: '#383838',
 
           }}>
-            <Text style={{ color: '#F5F5F5' }}>
-              My Profile
-            </Text>
+            <Pressable
+              onPress={() => {
+                setProfileMenuVisible(false);
+                navigation.navigate('ProfileDetails');
+              }}
+            >
+              <Text style={{ color: '#F5F5F5' }}>
+                My Profile
+              </Text>
+            </Pressable>
 
             <Pressable onPress={handleLogout}>
               <Text style={{ color: '#e65643', marginTop: 15 }}>
@@ -160,6 +167,11 @@ export default function App() {
 
           {session ? (
             <>
+              <Stack.Screen
+                name="ProfileDetails"
+                component={ProfileScreen}
+              />
+              
               <Stack.Screen
                 name="MainTabs"
                 component={MainTabs}
