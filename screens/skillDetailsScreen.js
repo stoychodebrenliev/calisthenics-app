@@ -69,12 +69,7 @@ export default function SkillDetailsScreen({ route, navigation }) {
 
                 <Text style={styles.headerTitle}>Skills Overview</Text>
 
-                <Ionicons
-                    name='bookmark-outline'
-                    size={24}
-                    color="#E8C76A"
-                    style={{ marginLeft: 'auto', backgroundColor: '#252525', padding: 6, borderRadius: 12 }}
-                />
+                <View style={{ width: 36, height: 36 }} />
             </View>
             <ScrollView contentContainerStyle={{ paddingBottom: 30 }}>
                 <Image
