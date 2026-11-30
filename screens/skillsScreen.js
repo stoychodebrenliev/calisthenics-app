@@ -1,6 +1,7 @@
 import { View, Text, StyleSheet, Pressable, FlatList, Image, RefreshControl, ActivityIndicator } from 'react-native';
 import { supabase } from '../lib/supabase';
 import { useEffect, useState } from 'react';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function SkillsScreen({ navigation }) {
 
@@ -47,61 +48,66 @@ export default function SkillsScreen({ navigation }) {
     }
 
     return (
-        <View style={styles.container}>
-            <Text style={styles.header}>Explore Skills</Text>
-            <Text style={styles.header2}>Choose a skill and start your journey.</Text>
+        <SafeAreaView
+            edges={['top']}
+            style={{ flex: 1, backgroundColor: '#121212' }}
+        >
+            <View style={styles.container}>
+                <Text style={styles.header}>Explore Skills</Text>
+                <Text style={styles.header2}>Choose a skill and start your journey.</Text>
 
-            {loading && (
-                <ActivityIndicator
-                    size="large"
-                    color="#E8C76A"
-                    style={styles.loadingIndicator}
-                />
-            )}
+                {loading && (
+                    <ActivityIndicator
+                        size="large"
+                        color="#E8C76A"
+                        style={styles.loadingIndicator}
+                    />
+                )}
 
-            {errorMessage !== '' && (
-                <View style={styles.errorContainer}>
-                    <Text style={styles.errorText}>
-                        Failed to load skills. Please try again.
-                    </Text>
+                {errorMessage !== '' && (
+                    <View style={styles.errorContainer}>
+                        <Text style={styles.errorText}>
+                            Failed to load skills. Please try again.
+                        </Text>
 
-                    <Pressable onPress={getSkills} style={styles.retryButton}>
-                        <Text style={styles.retryText}>Try Again</Text>
-                    </Pressable>
-                </View>
-            )}
-            {errorMessage === '' && (
-                <FlatList
-                    refreshControl={
-                        <RefreshControl
-                            refreshing={refreshing}
-                            onRefresh={handleRefresh}
-                            tintColor="#E8C76A"
-                            colors={['#E8C76A']}
-                            progressBackgroundColor="#1F1F1F"
-                        />
-                    }
-                    data={skills}
-                    numColumns={2}
-                    columnWrapperStyle={{ justifyContent: 'space-between' }}
-                    keyExtractor={(item) => item.id}
-                    renderItem={({ item }) => (
-                        <Pressable
-                            style={styles.skillCard}
-                            onPress={() => navigation.navigate('SkillDetails', { skill: item })}
-                        >
-                            <Image
-                                source={{ uri: item.image_url }}
-                                style={styles.skillImage}
-                            />
-                            <View style={styles.skillFooter}>
-                                <Text style={styles.skillName}>{item.name}</Text>
-                            </View>
+                        <Pressable onPress={getSkills} style={styles.retryButton}>
+                            <Text style={styles.retryText}>Try Again</Text>
                         </Pressable>
-                    )}
-                />
-            )}
-        </View>
+                    </View>
+                )}
+                {errorMessage === '' && (
+                    <FlatList
+                        refreshControl={
+                            <RefreshControl
+                                refreshing={refreshing}
+                                onRefresh={handleRefresh}
+                                tintColor="#E8C76A"
+                                colors={['#E8C76A']}
+                                progressBackgroundColor="#1F1F1F"
+                            />
+                        }
+                        data={skills}
+                        numColumns={2}
+                        columnWrapperStyle={{ justifyContent: 'space-between' }}
+                        keyExtractor={(item) => item.id}
+                        renderItem={({ item }) => (
+                            <Pressable
+                                style={styles.skillCard}
+                                onPress={() => navigation.navigate('SkillDetails', { skill: item })}
+                            >
+                                <Image
+                                    source={{ uri: item.image_url }}
+                                    style={styles.skillImage}
+                                />
+                                <View style={styles.skillFooter}>
+                                    <Text style={styles.skillName}>{item.name}</Text>
+                                </View>
+                            </Pressable>
+                        )}
+                    />
+                )}
+            </View>
+        </SafeAreaView>
     )
 };
 

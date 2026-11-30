@@ -1,3 +1,5 @@
+
+
 import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer, DarkTheme } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -5,6 +7,8 @@ import { View, Text, Pressable, Modal, Alert } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useState, useEffect } from 'react';
 import { supabase } from './lib/supabase';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import HomeScreen from './screens/homeScreen';
 import SkillsScreen from './screens/skillsScreen';
@@ -16,7 +20,6 @@ import LoginScreen from './screens/loginScreen';
 import SkillDetailsScreen from './screens/skillDetailsScreen';
 import ProgressionDetailsScreen from './screens/progressionDetailsScreen';
 import AddWorkoutScreen from './screens/addWorkoutScreen';
-import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -51,23 +54,41 @@ function MainTabs({ navigation }) {
       <Tab.Navigator
         screenOptions={{
           tabBarIcon: () => <View />,
-          tabBarIconStyle: { display: 'none' },
+
           headerShown: false,
-          tabBarPosition: 'top',
-          tabBarShowIcon: () => null,
+          tabBarPosition: 'bottom',
           tabBarActiveTintColor: '#E8C76A',
           tabBarInactiveTintColor: '#F5F5F5',
+
           tabBarStyle: {
-            backgroundColor: '#121212',
-            borderBottomWidth: 1,
-            borderBottomColor: '#333333',
+            backgroundColor: '#242424',
+            borderTopWidth: 0,
+            borderRadius: 18,
+            marginHorizontal: 16,
+            marginBottom: 25,
+            height: 50,
+            elevation: 0,
+            shadowOpacity: 0,
+            paddingTop: 0,
+            paddingBottom: 0,
           },
+
           tabBarLabelStyle: {
             fontSize: 14,
-            fontWeight: 'bold',
+            fontWeight: '600',
             textTransform: 'none',
-            marginTop: 10
+            position: 'absolute',
+            top: 15,
+            left: 0,
+            right: 0,
+            lineHeight: 20,
+            textAlign: 'center',
           },
+
+          tabBarItemStyle: {
+            paddingBottom: 0,
+          },
+
           sceneStyle: {
             backgroundColor: '#121212',
           },
@@ -76,6 +97,7 @@ function MainTabs({ navigation }) {
         <Tab.Screen name="Home" component={HomeScreen} />
         <Tab.Screen name="Skills" component={SkillsScreen} />
         <Tab.Screen name="Progress" component={ProgressScreen} />
+
         <Tab.Screen
           name="Profile"
           component={ProfileScreen}
@@ -91,7 +113,7 @@ function MainTabs({ navigation }) {
       <Modal
         transparent={true}
         visible={profileMenuVisible}
-        animationType='fade'
+        animationType="fade"
         onRequestClose={() => setProfileMenuVisible(false)}
       >
         <View style={{ flex: 1 }}>
@@ -102,14 +124,13 @@ function MainTabs({ navigation }) {
 
           <View style={{
             position: 'absolute',
-            top: 110,
+            bottom: 85,
             right: 10,
             backgroundColor: '#1F1F1F',
             padding: 15,
             borderRadius: 10,
             borderWidth: 1,
             borderColorL: '#383838',
-
           }}>
             <Pressable
               onPress={() => {
@@ -143,16 +164,17 @@ export default function App() {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setLoading(false);
-    })
+    });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
         setSession(session);
       }
-    )
+    );
+
     return () => {
       subscription.unsubscribe();
-    }
+    };
   }, []);
 
   if (loading) {
@@ -161,56 +183,61 @@ export default function App() {
 
   return (
     <KeyboardProvider>
-      <StatusBar style="light" />
-      <NavigationContainer theme={appTheme}>
-        <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <SafeAreaProvider>
+        <StatusBar style="light" />
 
-          {session ? (
-            <>
-              <Stack.Screen
-                name="ProfileDetails"
-                component={ProfileScreen}
-              />
-              
-              <Stack.Screen
-                name="MainTabs"
-                component={MainTabs}
-              />
-              <Stack.Screen
-                name="SkillDetails"
-                component={SkillDetailsScreen}
-              />
-              <Stack.Screen
-                name="ProgressionDetails"
-                component={ProgressionDetailsScreen}
-              />
-              <Stack.Screen
-                name="AddWorkout"
-                component={AddWorkoutScreen}
-              />
-            </>
-          ) : (
-            <>
-              <Stack.Screen
-                name="Welcome"
-                component={WelcomeScreen}
-              />
-              <Stack.Screen
-                name="Register"
-                component={RegisterScreen}
-              />
+        <NavigationContainer theme={appTheme}>
+          <Stack.Navigator screenOptions={{ headerShown: false }}>
 
-              <Stack.Screen
-                name="Login"
-                component={LoginScreen}
-              />
-            </>
-          )}
-        </Stack.Navigator>
-      </NavigationContainer>
+            {session ? (
+              <>
+                <Stack.Screen
+                  name="ProfileDetails"
+                  component={ProfileScreen}
+                />
+
+                <Stack.Screen
+                  name="MainTabs"
+                  component={MainTabs}
+                />
+
+                <Stack.Screen
+                  name="SkillDetails"
+                  component={SkillDetailsScreen}
+                />
+
+                <Stack.Screen
+                  name="ProgressionDetails"
+                  component={ProgressionDetailsScreen}
+                />
+
+                <Stack.Screen
+                  name="AddWorkout"
+                  component={AddWorkoutScreen}
+                />
+              </>
+            ) : (
+              <>
+                <Stack.Screen
+                  name="Welcome"
+                  component={WelcomeScreen}
+                />
+
+                <Stack.Screen
+                  name="Register"
+                  component={RegisterScreen}
+                />
+
+                <Stack.Screen
+                  name="Login"
+                  component={LoginScreen}
+                />
+              </>
+            )}
+
+          </Stack.Navigator>
+        </NavigationContainer>
+      </SafeAreaProvider>
     </KeyboardProvider>
   );
 }
-
-
-

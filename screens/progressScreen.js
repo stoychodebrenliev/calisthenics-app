@@ -2,6 +2,7 @@ import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import { useState, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { supabase } from '../lib/supabase';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function ProgressScreen() {
     const [userProgress, setUserProgress] = useState([]);
@@ -88,85 +89,90 @@ export default function ProgressScreen() {
         : 0;
 
     return (
-        <ScrollView style={styles.container}
-            contentContainerStyle={styles.scrollContent}
-            showsVerticalScrollIndicator={false}
+        <SafeAreaView
+            edges={['top']}
+            style={{ flex: 1, backgroundColor: '#121212' }}
         >
-            <Text style={styles.pageTitle}>
-                Your Progress
-            </Text>
-
-            <View style={styles.overallCard}>
-                <Text style={styles.cardTitle}>
-                    Overall Progress
+            <ScrollView style={styles.container}
+                contentContainerStyle={styles.scrollContent}
+                showsVerticalScrollIndicator={false}
+            >
+                <Text style={styles.pageTitle}>
+                    Your Progress
                 </Text>
 
-                <Text style={styles.percentage}>
-                    {progressPercentage}%
-                </Text>
+                <View style={styles.overallCard}>
+                    <Text style={styles.cardTitle}>
+                        Overall Progress
+                    </Text>
 
-                <Text style={styles.completedText}>
-                    {completedCount} Completed Progressions
-                </Text>
+                    <Text style={styles.percentage}>
+                        {progressPercentage}%
+                    </Text>
 
-                <View style={styles.progressBar}>
-                    <View
-                        style={[
-                            styles.progressFill,
-                            { width: `${progressPercentage}%` }
-                        ]}
-                    />
-                </View>
-            </View>
-            <Text style={[styles.cardTitle, { marginTop: 24 }]}>
-                Skill Progress
-            </Text>
+                    <Text style={styles.completedText}>
+                        {completedCount} Completed Progressions
+                    </Text>
 
-            {skills.map((skill) => {
-                const progressions = skill.progressions ?? [];
-
-                const total = progressions.length;
-
-                const completed = progressions.filter((progression) =>
-                    userProgress.some(
-                        (item) =>
-                            item.progression_id === progression.id &&
-                            item.completed === true
-                    )
-                ).length;
-
-                const percentage = total > 0
-                    ? Math.round((completed / total) * 100)
-                    : 0;
-
-                return (
-                    <View key={skill.id} style={styles.skillCard}>
-                        <View style={styles.skillHeader}>
-                            <Text style={styles.skillName}>
-                                {skill.name}
-                            </Text>
-
-                            <Text style={styles.skillPercentage}>
-                                {percentage}%
-                            </Text>
-                        </View>
-
-                        <Text style={styles.completedText}>
-                            {completed} / {total} Completed
-                        </Text>
-
-                        <View style={styles.progressBar}>
-                            <View
-                                style={[
-                                    styles.progressFill,
-                                    { width: `${percentage}%` }
-                                ]}
-                            />
-                        </View>
+                    <View style={styles.progressBar}>
+                        <View
+                            style={[
+                                styles.progressFill,
+                                { width: `${progressPercentage}%` }
+                            ]}
+                        />
                     </View>
-                );
-            })}
-        </ScrollView>
+                </View>
+                <Text style={[styles.cardTitle, { marginTop: 24 }]}>
+                    Skill Progress
+                </Text>
+
+                {skills.map((skill) => {
+                    const progressions = skill.progressions ?? [];
+
+                    const total = progressions.length;
+
+                    const completed = progressions.filter((progression) =>
+                        userProgress.some(
+                            (item) =>
+                                item.progression_id === progression.id &&
+                                item.completed === true
+                        )
+                    ).length;
+
+                    const percentage = total > 0
+                        ? Math.round((completed / total) * 100)
+                        : 0;
+
+                    return (
+                        <View key={skill.id} style={styles.skillCard}>
+                            <View style={styles.skillHeader}>
+                                <Text style={styles.skillName}>
+                                    {skill.name}
+                                </Text>
+
+                                <Text style={styles.skillPercentage}>
+                                    {percentage}%
+                                </Text>
+                            </View>
+
+                            <Text style={styles.completedText}>
+                                {completed} / {total} Completed
+                            </Text>
+
+                            <View style={styles.progressBar}>
+                                <View
+                                    style={[
+                                        styles.progressFill,
+                                        { width: `${percentage}%` }
+                                    ]}
+                                />
+                            </View>
+                        </View>
+                    );
+                })}
+            </ScrollView>
+        </SafeAreaView>
     );
 }
 
