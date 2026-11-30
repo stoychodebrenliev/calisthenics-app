@@ -15,7 +15,6 @@ To install on an Android phone:
 3. Install and launch **Calisthenics Skill Coach**.
 4. Register or log in. An internet connection is needed for Supabase-backed features.
 
-> Before submitting, replace the placeholder above with a working APK artifact link, and test the installed APK on an Android device. The build was still in progress when this README was prepared.
 
 ## Main Features
 
@@ -217,12 +216,4 @@ On the **Profile Details** screen, the user selects an image for their profile p
 
 The code uses React hooks such as `useState`, `useEffect`, `useCallback`, and `useFocusEffect`. React Navigation handles screen state and passed route objects. React Native `StyleSheet` and inline styles provide a dark UI with gold accents (`#E8C76A`). The app uses `SafeAreaView` and keyboard handling for mobile layouts.
 
-## Final Submission Checklist
-
-- [ ] Replace the APK placeholder with a valid, publicly accessible download link.
-- [ ] Install the APK on an Android phone and test startup, login, CRUD, refresh, skills, and profile image upload.
-- [ ] Replace `REPLACE_WITH_YOUR_PUBLIC_REPOSITORY_URL` with the public repository URL.
-- [ ] Verify `README.md` is committed at the repository root.
-- [ ] Verify at least **5 meaningful commits** spread over **3 different days**.
-- [ ] Submit the public repository URL in SoftUni by the official deadline.
 
