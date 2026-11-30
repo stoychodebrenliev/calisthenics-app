@@ -192,13 +192,13 @@ export default function App() {
             {session ? (
               <>
                 <Stack.Screen
-                  name="ProfileDetails"
-                  component={ProfileScreen}
-                />
-
-                <Stack.Screen
                   name="MainTabs"
                   component={MainTabs}
+                />
+                
+                <Stack.Screen
+                  name="ProfileDetails"
+                  component={ProfileScreen}
                 />
 
                 <Stack.Screen
