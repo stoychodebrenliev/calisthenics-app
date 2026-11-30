@@ -1,12 +1,39 @@
 import { View, Text, StyleSheet, Pressable, Image, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import * as ImagePicker from 'expo-image-picker';
+import { supabase } from '../lib/supabase';
+import { decode } from 'base64-arraybuffer';
+import { useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 
 export default function ProfileScreen({ navigation }) {
 
     const [imageUri, setImageUri] = useState(null);
+    const [uploading, setUploading] = useState(false);
+
+    useFocusEffect(
+        useCallback(() => {
+            async function loadProfilePhoto() {
+                const { data: { user }, error } =
+                    await supabase.auth.getUser();
+
+                if (error) {
+                    console.log('Profile error:', error.message);
+                    return;
+                }
+
+                const savedAvatar = user?.user_metadata?.avatar_url;
+
+                console.log('Saved avatar URL:', savedAvatar);
+
+                setImageUri(savedAvatar ?? null);
+            }
+
+            loadProfilePhoto();
+        }, [])
+    );
 
     async function pickImage() {
         try {
@@ -15,13 +42,66 @@ export default function ProfileScreen({ navigation }) {
                 allowsEditing: true,
                 aspect: [1, 1],
                 quality: 0.8,
+                base64: true,
             });
 
-            if (!result.canceled && result.assets?.[0]?.uri) {
-                setImageUri(result.assets[0].uri);
+            if (result.canceled) {
+                return;
             }
+
+            const photo = result.assets?.[0];
+
+            if (!photo?.base64) {
+                Alert.alert('Error', 'Could not read the selected photo.');
+                return;
+            }
+
+            setUploading(true);
+
+            const { data: { user }, error: authError } =
+                await supabase.auth.getUser();
+
+            if (authError || !user) {
+                throw new Error('You must be logged in.');
+            }
+
+            const filePath = `${user.id}/avatar-${Date.now()}.jpg`;
+
+            const { error: uploadError } = await supabase.storage
+                .from('avatars')
+                .upload(filePath, decode(photo.base64), {
+                    contentType: 'image/jpeg',
+                    upsert: false,
+                });
+
+            if (uploadError) {
+                throw uploadError;
+            }
+
+            const { data } = supabase.storage
+                .from('avatars')
+                .getPublicUrl(filePath);
+
+            const avatarUrl = data.publicUrl;
+
+            const { error: updateError } = await supabase.auth.updateUser({
+                data: {
+                    avatar_url: avatarUrl,
+                },
+            });
+
+            if (updateError) {
+                throw updateError;
+            }
+
+            setImageUri(avatarUrl);
+
+            Alert.alert('Success', 'Profile photo saved successfully!');
+
         } catch (error) {
-            Alert.alert('Error', 'Could not open photo library.');
+            Alert.alert('Upload failed', error.message);
+        } finally {
+            setUploading(false);
         }
     }
 
@@ -30,7 +110,13 @@ export default function ProfileScreen({ navigation }) {
 
             <Pressable
                 style={styles.backButton}
-                onPress={() => navigation.goBack()}
+                onPress={() => {
+                    if (navigation.canGoBack()) {
+                        navigation.goBack();
+                    } else {
+                        navigation.navigate('MainTabs', { screen: 'Home' });
+                    }
+                }}
             >
                 <Ionicons
                     name="arrow-back-outline"
@@ -45,6 +131,7 @@ export default function ProfileScreen({ navigation }) {
             <Pressable
                 style={styles.imageContainer}
                 onPress={pickImage}
+                disabled={uploading}
             >
                 {imageUri ? (
                     <Image
@@ -62,7 +149,7 @@ export default function ProfileScreen({ navigation }) {
                 )}
 
                 <Text style={styles.changePhotoText}>
-                    Choose Profile Photo
+                    {uploading ? 'Uploading...' : 'Choose Profile Photo'}
                 </Text>
             </Pressable>
 
