@@ -195,7 +195,7 @@ export default function App() {
                   name="MainTabs"
                   component={MainTabs}
                 />
-                
+
                 <Stack.Screen
                   name="ProfileDetails"
                   component={ProfileScreen}
