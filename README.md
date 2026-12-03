@@ -6,7 +6,7 @@ Calisthenics Skill Coach is a mobile fitness application for people learning bod
 
 ## Android APK — Install the App
 
-**APK download:** **[ADD THE WORKING APK DOWNLOAD LINK HERE AFTER THE EAS BUILD FINISHES]**
+**APK download:** **[https://expo.dev/accounts/stoichoni/projects/calisthenics-skill-coach/builds/c83852ca-3f14-4f5a-ab41-c178dce80451]**
 
 To install on an Android phone:
 
