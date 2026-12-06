@@ -4,11 +4,16 @@
     "slug": "calisthenics-skill-coach",
     "version": "1.0.0",
     "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
     },
     "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/icon.png",
+        "backgroundColor": "#121212"
+      },
       "package": "com.stoichoni.calisthenicsskillcoach"
     },
     "web": {
