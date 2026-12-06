@@ -270,6 +270,7 @@ const styles = StyleSheet.create({
     emptyText: {
         color: '#AAAAAA',
         fontSize: 14,
+        paddingLeft: 16
     },
 
     deleteButtonText: {
