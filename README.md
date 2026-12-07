@@ -53,7 +53,7 @@ To install on an Android phone:
 
 ```bash
 # Replace the placeholder with your actual public repository URL
-git clone REPLACE_WITH_YOUR_PUBLIC_REPOSITORY_URL
+git clone https://github.com/stoychodebrenliev/calisthenics-app.git
 cd calisthenics-app
 npm install
 npx expo start
@@ -75,7 +75,7 @@ The `preview` build profile in `eas.json` should contain `android.buildType: "ap
 eas build -p android --profile preview
 ```
 
-After the build succeeds, copy the APK download URL from its Expo build page into the **Android APK** section above.
+After a successful build, download the APK from Expo EAS Build and upload it to GitHub Releases. Update the APK download link above to point to the latest release.
 
 ---
 
